@@ -52,7 +52,7 @@ To complete this lab, you need:
 
 <div><ql-infobox>
 
-<strong>Note:</strong> After clicking <strong>Start Lab</strong>, please allow <strong>5 minutes</strong> for the environment to fully initialize. During this time, the virtual machine, Elasticsearch, and Kibana services are starting and data is being ingested. If Kibana does not load immediately, wait a few minutes and refresh the page. The lab timer continues to run during initialization.
+<strong>Note:</strong> After clicking <strong>Start Lab</strong>, please allow <strong>about 15 minutes</strong> for the environment to fully initialize. During this time, the virtual machine, Elasticsearch, and Kibana services are starting and data is being ingested. If Kibana does not load, or if <strong>Check my progress</strong> returns "Kibana is not ready yet", wait a few minutes and try again. The lab timer continues to run during initialization. If the problem persists after 25 minutes, follow the steps in the <strong>Troubleshooting</strong> section at the end of this lab.
 </ql-infobox></div>
 
 **How to start your lab and access Kibana**
@@ -67,34 +67,18 @@ On the left is the **Lab details** pane which is populated with the temporary cr
 
 ### Step 2: Access Kibana
 
-2. Wait for the environment to initialize. Allow **5 minutes** for Kibana to become accessible.
+2. Wait for the environment to initialize. Allow **about 15 minutes** for Kibana to become accessible.
 3. In the left panel, copy the **Kibana URL** provided.
 4. Paste the URL into your browser and press **Enter**.
 5. If you see a message saying **"This site doesn't support a secure connection"**, click **Continue to site** to proceed.
 6. In the left panel, copy the **Kibana Username** and **Kibana Password**.
-7. Paste the credentials into the login page and click **Log in**.
+7. When your browser prompts you to sign in, paste the credentials and click **Sign in**.
 8. Dismiss initial warnings inside Kibana.
 
 <div><ql-infobox>
 
 <strong>Tip:</strong> Keep the lab instructions and the Kibana page open in separate windows, side-by-side, to make investigation easier.
 </ql-infobox></div>
-
-**Verify access to the lab environment**
-
-After signing in, confirm that you have access to the investigation environment.
-
-1. In the upper-left corner of Kibana, click the hamburger menu (☰), then select **Discover**.
-2. In Discover, locate the blue **Data view** drop-down in the upper-left area of the page. It may currently display `auth-logs`.
-3. Open the Data view selector and confirm that the following data views are available:
-   - auth-logs
-   - audit-logs
-   - service-accounts
-   - iam-activity
-
-**Expected result:**
-
-You successfully access Kibana and confirm that all required data views are available for the lab.
 
 ## Scenario
 
@@ -115,7 +99,7 @@ In this task, you confirm what telemetry is available and how the investigation 
 
 **Open Kibana and review data views**
 
-1. Log in to Kibana using the provided credentials.
+1. Sign in to Kibana using the credentials from the **Lab details** pane (see **Step 2: Access Kibana**).
 2. In the upper-left corner of Kibana, click the hamburger menu (☰), then select **Discover**.
 3. In Discover, locate the blue **Data view** drop-down in the upper-left area of the page. It may currently display `auth-logs`.
 4. Open the Data view selector and confirm that the following data views are available:
@@ -126,7 +110,7 @@ In this task, you confirm what telemetry is available and how the investigation 
 
 **Expected result:**
 
-You confirm which data views exist and how to pivot between them during an investigation.
+You successfully access Kibana, confirm that all four data views are available, and know how to pivot between them during an investigation.
 
 ## Task 2. Identify suspicious IAM policy updates
 
@@ -512,6 +496,29 @@ To expand your knowledge beyond this lab:
 
 Continuous practice in structured hunting improves investigative confidence and reduces false positives in production environments.
 
+## Troubleshooting
+
+Use this section only if Kibana is still not accessible, or if **Check my progress** still returns "Kibana is not ready yet", **25 minutes** after you clicked **Start Lab**.
+
+1. In the **Lab details** pane, click **Console URL**. The Google Cloud console opens in your lab project.
+2. In the console, click the navigation menu (☰), then select **Compute Engine** > **VM instances**.
+3. In the row for the **thl-iam-lab** instance, click **SSH**. A terminal window opens.
+4. Paste the following command into the terminal, and then press **Enter**:
+
+```bash
+echo "== STARTUP LOG =="; sudo tail -n 30 /var/log/startup-script.log
+echo "== CONTAINERS =="; sudo docker ps -a
+echo "== KIBANA =="; KID=$(sudo docker ps -q -f name=kibana)
+if [ -n "$KID" ]; then sudo docker exec "$KID" curl -s localhost:5601/api/status | grep -o '"overall":{"level":"[a-z]*"'; else echo "kibana container not running"; fi
+echo "== DATE (UTC) =="; date -u
+```
+
+5. Copy the complete output and send it to your instructor, together with the time you clicked **Start Lab**.
+
+<div><ql-infobox>
+<strong>Note:</strong> This command only reads the lab status. It does not change your lab environment. If SSH is not available, open the <strong>thl-iam-lab</strong> instance details page, click <strong>Logs</strong> > <strong>Serial port 1 (console)</strong>, and copy the last lines of the startup output instead.
+</ql-infobox></div>
+
 ## End Your Lab
 
 Congratulations! You’ve completed **Artifact Exploration and IAM Compromise**.
@@ -535,5 +542,5 @@ Ending the lab removes access to the investigation environment and associated re
 
 If you return to the environment after ending the lab, you will be automatically signed out.
 
-**Manual Last Updated:** August 2026
-**Lab Last Tested:** February 2026
+**Manual Last Updated:** December 2026
+**Lab Last Tested:** December 2026
