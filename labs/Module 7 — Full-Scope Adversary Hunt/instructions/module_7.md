@@ -174,6 +174,8 @@ Open: `Discover`
 
 Select data view: `email-logs`
 
+Set the time range to **Last 7 days**. Kibana defaults to the last 15 minutes, which would return no results. The time range stays in place for the following stages.
+
 Run the following query:
 
 ```
@@ -973,8 +975,6 @@ The instructor should observe:
 * periodic beaconing behavior,
 * and suspicious outbound connections to attacker-controlled infrastructure.
 
-Explain that randomized subdomains are commonly associated with command-and-control infrastructure.
-
 Investigate:
 
 Review:
@@ -1488,6 +1488,7 @@ Highlight that timeline analysis helps analysts:
 Reinforce that no single dataset revealed the complete attack sequence.
 
 Explain that analysts must correlate:
+
 * phishing activity,
 * authentication telemetry,
 * persistence mechanisms,

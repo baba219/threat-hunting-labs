@@ -196,7 +196,8 @@ In this task, you investigate suspicious infrastructure in network and DNS telem
 ### Step 1: Search network activity
 
 1. In **Discover**, open the **Data view** drop-down and select **network-flow**.
-2. In the query bar, paste the following query, and then press **Enter**.
+2. Set the time range to **Last 7 days**.
+3. In the query bar, paste the following query, and then press **Enter**.
 
 ```
 destination.ip:("171.25.193.35" or "193.189.100.204") or destination.domain:"rh.cloud-drive.services"

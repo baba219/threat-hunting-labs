@@ -191,6 +191,13 @@ You will use **Kibana Lens** to visualize outbound traffic and determine whether
    - **Break down by:** destination.ip.keyword
 
 6. In the **Breakdown** configuration, set **Number of values** to `14`.
+7. In the query bar at the top of Lens, paste the filter from Task 1, and then press **Enter**:
+
+```
+network.direction:"outbound" and bytes_out < 5000
+```
+
+Applying this filter removes most of the benign background traffic, so that the C2 spikes stand out.
 
 Look for:
 
@@ -202,7 +209,7 @@ Look for:
 
 Examine the visualization and look for:
 
-- Repeated connections to the **same external IP**
+- Repeated connections to the **same external IPs** (C2 infrastructure may rotate between a small set of addresses)
 - **Evenly spaced spikes** in traffic
 - **Low-volume traffic** occurring regularly
 - Activity that persists for **multiple hours**
@@ -213,11 +220,11 @@ These patterns may indicate **C2 beaconing**.
 
 Consider the following questions:
 
-- Does one **destination IP** appear repeatedly?
+- Do one or two **destination IPs** appear repeatedly?
 - Do connections occur at **regular intervals**?
 - Does the communication continue for **several hours**?
 
-Regular outbound communication to the same host is a strong indicator of **command-and-control activity**.
+Regular outbound communication to the same small set of hosts is a strong indicator of **command-and-control activity**.
 
 <div><ql-infobox>
 <strong>Note:</strong> True beaconing often shows predictable intervals with minimal data transfer.
@@ -327,6 +334,10 @@ Evaluate the following:
 - Does the archive creation occur **shortly before a large outbound transfer**?
 
 These behaviors may indicate **data staging prior to exfiltration**.
+
+<div><ql-infobox>
+<strong>Tip:</strong> Most results are routine background processes. To isolate the events that include a command line, add <code>and process.command_line:*</code> to the query.
+</ql-infobox></div>
 
 **Save your investigation step**
 

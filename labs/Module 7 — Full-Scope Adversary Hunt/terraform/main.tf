@@ -487,7 +487,7 @@ for _ in range(800):
     dt = rand_dt()
     user = random.choice(users)
     et = random.choice(oauth_types)
-    cid = random.choice(list(oauth_catalog.keys()))
+    cid = random.choice(list(LEGIT_OAUTH_CLIENTS.keys()))
     ip = random.choice(IPS_US + IPS_WORLD)
 
     doc = {
