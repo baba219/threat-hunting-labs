@@ -70,7 +70,7 @@ To complete this lab, you need:
 
 <div><ql-infobox>
 
-<strong>Note:</strong> After clicking <strong>Start Lab</strong>, please allow <strong>5 minutes</strong> for the environment to fully initialize. During this time, Elasticsearch, Kibana, and the simulated security telemetry are starting and data is being ingested. If Kibana does not load immediately, wait a few minutes and refresh the page. The lab timer continues to run during initialization.
+<strong>Note:</strong> After clicking <strong>Start Lab</strong>, please allow <strong>about 10 minutes</strong> for the environment to fully initialize. During this time, Elasticsearch, Kibana, and the simulated security telemetry are starting and data is being ingested. If Kibana does not load, or if <strong>Check my progress</strong> returns "Kibana is not ready yet", wait a few minutes and try again. The lab timer continues to run during initialization. If the problem persists after 20 minutes, follow the steps in the <strong>Troubleshooting</strong> section at the end of this lab.
 </ql-infobox></div>
 
 **How to start your lab and access Kibana**
@@ -81,16 +81,16 @@ To complete this lab, you need:
 
 On the left is the **Lab details** pane which is populated with the temporary credentials needed for this lab.
 
-![Workspace Attack Diagram](https://raw.githubusercontent.com/baba219/threat-hunting-labs/baba-structure-gps-thr/labs/thl004-ioc-driven-hunt/instructions/img/Screenshot%202026-03-03%20072948.png)
+![Lab details pane](https://raw.githubusercontent.com/baba219/threat-hunting-labs/baba-structure-gps-thr/labs/thl004-ioc-driven-hunt/instructions/img/Screenshot%202026-03-03%20072948.png)
 
 ### Step 2: Access Kibana
 
-1. Wait for the environment to initialize. Allow **5 minutes** for Kibana to become accessible.
+1. Wait for the environment to initialize. Allow **about 10 minutes** for Kibana to become accessible.
 2. In the left panel, copy the **Kibana URL** provided.
 3. Paste the URL into your browser and press **Enter**.
 4. If you see a message saying **"This site doesn't support a secure connection"**, click **Continue to site** to proceed.
 5. In the left panel, copy the **Kibana Username** and **Kibana Password**.
-6. Paste the credentials into the login page and click **Log in**.
+6. When your browser prompts you to sign in, paste the credentials and click **Sign in**.
 7. Dismiss initial warnings inside Kibana.
 
 <div><ql-infobox>
@@ -153,7 +153,7 @@ Your goal is to:
 - Confirm or refute suspected compromise
 - Build detections
 
-![Workspace Attack Diagram](https://raw.githubusercontent.com/baba219/threat-hunting-labs/baba-structure-gps-thr/labs/thl004-ioc-driven-hunt/instructions/img/Screenshot%202026-04-26%20163051.png)
+![IOC-Driven Hunt Diagram](https://raw.githubusercontent.com/baba219/threat-hunting-labs/baba-structure-gps-thr/labs/thl004-ioc-driven-hunt/instructions/img/Screenshot%202026-04-26%20163051.png)
 
 ## Task 1. Analyze the IOC feed and form hypotheses
 
@@ -216,7 +216,7 @@ Analyze:
 2. In the query bar, paste the following query, and then press **Enter**.
 
 ```
-dns.question.name:"*rh.cloud-drive.services"
+dns.question.name.keyword:*rh.cloud-drive.services
 ```
 
 Evaluate:
@@ -258,8 +258,8 @@ You identify the most suspicious host-user pair communicating with suspicious in
 
 Click **Check my progress** to verify the objective.
 
-<ql-activity-tracking Step=1>
-    Validate IOC Network Investigation
+<ql-activity-tracking step=1>
+  Validate IOC Network Investigation
 </ql-activity-tracking>
 
 ## Task 3. Enrich file hash indicators
@@ -329,8 +329,8 @@ You identify the compromised host, the affected user, and suspicious follow-on e
 
 Click **Check my progress** to verify the objective.
 
-<ql-activity-tracking Step=2>
-    Validate Malicious Execution Detection
+<ql-activity-tracking step=2>
+  Validate Malicious Execution Detection
 </ql-activity-tracking>
 
 ## Task 4. Pivot across entities
@@ -404,14 +404,14 @@ In this task, you move beyond exact IOC matching and search for attacker behavio
 
 ```
 event.action:"login" and event.outcome:"success" and
-not geo.country_name:"United States" and
+not geo.country_name:"Canada" and
 user.email:"<pivoted_user>"
 ```
 
 ### Step 2: Detect privilege escalation
 
 1. In **Discover**, open the **Data view** drop-down and select **audit-logs**.
-2. In the query bar, paste the following query, and then press **Enter**.
+2. In the query bar, paste the following query, replace `<pivoted_user>` with the user identified during your earlier investigation, and then press **Enter**.
 
 ```
 event.action:("setIamPolicy" or "iam.policy.update") and actor.email:"<pivoted_user>"
@@ -427,7 +427,7 @@ Refine by reviewing high-risk role assignments or unusual account changes.
 ```
 destination.ip:("171.25.193.35" or "193.189.100.204")
 or destination.domain:"rh.cloud-drive.services"
-or destination.domain:*.rh.cloud-drive.services
+or destination.domain.keyword:*.rh.cloud-drive.services
 ```
 
 Look for repeated outbound communications over time.
@@ -475,8 +475,8 @@ You identify behavioral attack patterns such as:
 
 Click **Check my progress** to verify the objective.
 
-<ql-activity-tracking Step=3>
-    Validate Behavioral Hunting Detection
+<ql-activity-tracking step=3>
+  Validate Behavioral Hunting Detection
 </ql-activity-tracking>
 
 ## Task 7. Investigate persistence and cloud abuse
@@ -547,8 +547,8 @@ You identify suspicious token activity, cloud privilege abuse, and evidence cons
 
 Click **Check my progress** to verify the objective.
 
-<ql-activity-tracking Step=4>
-    Validate Persistence and Cloud Abuse
+<ql-activity-tracking step=4>
+  Validate Persistence and Cloud Abuse
 </ql-activity-tracking>
 
 ## Task 8. Build detection logic
@@ -646,6 +646,26 @@ To further develop your threat hunting skills:
 - Explore advanced correlation across datasets
 - Improve detection engineering workflows
 
+## Troubleshooting
+
+Use this section only if Kibana is still not accessible, or if **Check my progress** still returns "Kibana is not ready yet", **20 minutes** after you clicked **Start Lab**.
+
+1. In the **Lab details** pane, click **Console URL**. The Google Cloud console opens in your lab project.
+2. In the console, click the navigation menu (☰), then select **Compute Engine** > **VM instances**.
+3. In the row for the instance whose name starts with **thl-ioc-lab-**, click **SSH**. A terminal window opens.
+4. Paste the following command into the terminal, and then press **Enter**:
+
+```bash
+echo "== STARTUP LOG =="; sudo tail -n 30 /var/log/startup-script.log
+echo "== CONTAINERS =="; sudo docker ps -a
+echo "== KIBANA =="; KID=$(sudo docker ps -q -f name=kibana)
+if [ -n "$KID" ]; then sudo docker exec "$KID" curl -s localhost:5601/api/status | grep -o '"overall":{"level":"[a-z]*"'; else echo "kibana container not running"; fi
+echo "== DATE (UTC) =="; date -u
+```
+
+Copy the complete output and send it to your instructor, together with the time you clicked **Start Lab**.
+
+
 ## End Your Lab
 
 Congratulations! You’ve completed **IOC-Driven Hunt**.
@@ -669,5 +689,5 @@ Ending the lab removes access to the investigation environment and associated re
 
 If you return to the environment after ending the lab, you will be automatically signed out.
 
-**Manual Last Updated:** August 2026
-**Lab Last Tested:** March 2026
+**Manual Last Updated:** December 2026
+**Lab Last Tested:** December 2026

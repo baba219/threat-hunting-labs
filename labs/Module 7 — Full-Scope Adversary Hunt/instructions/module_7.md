@@ -41,7 +41,7 @@ To complete this lab, you need:
 
 <div><ql-infobox>
 
-<strong>Note:</strong> After clicking <strong>Start Lab</strong>, please allow <strong>5 minutes</strong> for the environment to fully initialize. During this time, Elasticsearch, Kibana, and the simulated Workspace telemetry are starting and data is being ingested. If Kibana does not load immediately, wait a few minutes and refresh the page. The lab timer continues to run during initialization.
+<strong>Note:</strong> After clicking <strong>Start Lab</strong>, please allow <strong>about 15 minutes</strong> for the environment to fully initialize. During this time, the virtual machine, Elasticsearch, and Kibana services are starting and data is being ingested. If Kibana does not load, wait a few minutes and refresh the page. The lab timer continues to run during initialization. If the problem persists after 25 minutes, follow the steps in the <strong>Troubleshooting</strong> section at the end of this lab.
 </ql-infobox></div>
 
 **How to start your lab and access Kibana**
@@ -52,16 +52,16 @@ To complete this lab, you need:
 
 On the left is the **Lab details** pane which is populated with the temporary credentials needed for this lab.
 
-![IAM Attack Diagram](https://raw.githubusercontent.com/baba219/threat-hunting-labs/baba-structure-gps-thr/labs/thl002-beacon-and-exfiltration/instructions/img/Screenshot%202026-03-03%20072948.png)
+![Lab details pane](https://raw.githubusercontent.com/baba219/threat-hunting-labs/baba-structure-gps-thr/labs/thl002-beacon-and-exfiltration/instructions/img/Screenshot%202026-03-03%20072948.png)
 
 ### Step 2: Access Kibana
 
-2. Wait for the environment to initialize. Allow **5 minutes** for Kibana to become accessible.
+2. Wait for the environment to initialize. Allow **about 15 minutes** for Kibana to become accessible.
 3. In the left panel, copy the **Kibana URL** provided.
 4. Paste the URL into your browser and press **Enter**.
 5. If you see a message saying **"This site doesn't support a secure connection"**, click **Continue to site** to proceed.
 6. In the left panel, copy the **Kibana Username** and **Kibana Password**.
-7. Paste the credentials into the login page and click **Log in**.
+7. When your browser prompts you to sign in, paste the credentials and click **Sign in**.
 8. Dismiss initial warnings inside Kibana.
 
 <div><ql-infobox>
@@ -73,21 +73,23 @@ On the left is the **Lab details** pane which is populated with the temporary cr
 
 After signing in, confirm that you have access to the investigation environment.
 
-1. In Kibana, open **Discover**.
-2. Open the **Data view** selector.
+1. In the upper-left corner of Kibana, click the hamburger menu (☰), then select **Discover**.
+2. In Discover, locate the blue **Data view** drop-down in the upper-left area of the page.
+3. Open the Data view selector and confirm that the following data views are available:
+   - email-logs
+   - auth-logs
+   - audit-logs
+   - oauth-events
+   - mailbox-rules
+   - network-flow
+   - dns-logs
+   - workload-telemetry
+   - drive-activity
+   - cloud-storage
 
-You should see the following data views:
+**Expected result:**
 
-* `email-logs-*`
-* `auth-logs-*`
-* `audit-logs-*`
-* `oauth-events-*`
-* `mailbox-rules-*`
-* `network-flow-*`
-* `dns-logs-*`
-* `workload-telemetry-*`
-* `drive-activity-*` 
-* `cloud-storage-*`
+You successfully access Kibana and confirm that all required data views are available for the lab.
 
 
 # Scenario Overview
@@ -110,7 +112,7 @@ SOC analysts must correlate:
 
 to reconstruct the full adversary attack chain.
 
-![Workspace Attack Diagram](https://raw.githubusercontent.com/baba219/threat-hunting-labs/baba-structure-gps-thr/labs/Module%207%20—%20Full-Scope%20Adversary%20Hunt/instructions/img/Screenshot%202026-05-28%20130508.png)
+![Full-Scope Adversary Hunt Diagram](https://raw.githubusercontent.com/baba219/threat-hunting-labs/baba-structure-gps-thr/labs/Module%207%20—%20Full-Scope%20Adversary%20Hunt/instructions/img/Screenshot%202026-05-28%20130508.png)
 
 
 # Investigation Objectives
@@ -129,16 +131,16 @@ Participants are expected to:
 
 Participants have access to the following Elastic data views:
 
-* `email-logs-*` — email delivery and metadata
-* `auth-logs-*` — authentication activity
-* `audit-logs-*` — IAM and administrative changes
-* `oauth-events-*` — OAuth grants and token activity
-* `mailbox-rules-*` — mailbox forwarding and persistence activity
-* `network-flow-*` — outbound network connections
-* `dns-logs-*` — DNS telemetry
-* `workload-telemetry-*` — process and file execution activity
-* `drive-activity-*` — Google Drive access and sharing
-* `cloud-storage-*` — cloud object storage activity
+* `email-logs` — email delivery and metadata
+* `auth-logs` — authentication activity
+* `audit-logs` — IAM and administrative changes
+* `oauth-events` — OAuth grants and token activity
+* `mailbox-rules` — mailbox forwarding and persistence activity
+* `network-flow` — outbound network connections
+* `dns-logs` — DNS telemetry
+* `workload-telemetry` — process and file execution activity
+* `drive-activity` — Google Drive access and sharing
+* `cloud-storage` — cloud object storage activity
 
 
 # Threat Intelligence Context
@@ -170,13 +172,13 @@ Explain that, at this stage, compromise has not yet been confirmed. The goal is 
 
 Open: `Discover`
 
-Select data view: `email-logs-*`
+Select data view: `email-logs`
 
 Run the following query:
 
-  ```
+```
 message.subject:(invoice OR payment OR overdue OR remittance)
-  ```
+```
 
 ## Using Available Fields for Investigation
 
@@ -306,13 +308,13 @@ Explain that analysts should now investigate whether the phishing email identifi
 
 Open: `Discover`
 
-Select data view: `auth-logs-*`
+Select data view: `auth-logs`
 
 Run the following query:
 
-  ```
+```
 user.email:"emily.carter@workspace-lab.com"
-  ```
+```
 
 Review the returned authentication activity.
 
@@ -350,7 +352,7 @@ Explain that field-based filtering helps analysts isolate suspicious authenticat
 
 Locate the suspicious authentication event with the following characteristics:
 
-* user.email: `memily.carter@workspace-lab.com`
+* user.email: `emily.carter@workspace-lab.com`
 * source.ip: `91.198.174.192`
 * geo.country_name: `Russia`
 * risk.score: `88`
@@ -438,13 +440,13 @@ Explain that analysts should now investigate whether the compromised account was
 
 Open: `Discover`
 
-Select data view: `oauth-events-*`
+Select data view: `oauth-events`
 
 Run the following query:
 
-  ```
+```
 user.email:"emily.carter@workspace-lab.com"
-  ```
+```
 
 Review the returned OAuth activity.
 
@@ -477,7 +479,7 @@ Example:
 
 Explain that field-based filtering helps analysts quickly isolate suspicious OAuth activity.
 
-## Identify the Suspicious Login:
+## Identify the Suspicious OAuth Grant:
 
 Locate the suspicious OAuth event with the following characteristics:
 
@@ -511,13 +513,13 @@ Review the suspicious OAuth permissions:
 
 ## Investigate Mailbox Persistence
 
-Switch data view: `mailbox-rules-*`
+Switch data view: `mailbox-rules`
 
 Run the following query:
 
-  ```
+```
 user.email:"emily.carter@workspace-lab.com"
-  ```
+```
 
 Review the returned mailbox rule activity.
 
@@ -536,7 +538,7 @@ Example:
 * click on the `forwarding.address` field in the Available fields panel
 * review the Top values shown by Elastic
 * locate the suspicious external email address
-* click the `+` icon beside the application name to add a filter
+* click the `+` icon beside the email address to add a filter
 
 ## Identify Suspicious Mailbox Forwarding Activity:
 
@@ -563,13 +565,13 @@ The instructor should observe:
 
 ## Investigate IAM Privilege Escalation
 
-Switch data view: `audit-logs-*`
+Switch data view: `audit-logs`
 
 Run the following query:
 
-  ```
+```
 event.action:"setIamPolicy"
-  ```
+```
 
 Review the returned IAM activity.
 
@@ -590,7 +592,7 @@ Example:
 * click on the `actor.email` field in the Available fields panel
 * review the Top values shown by Elastic
 * locate `emily.carter@workspace-lab.com`
-* click the `+` icon beside the application name to add a filter
+* click the `+` icon beside the email address to add a filter
 
 ## Identify Suspicious IAM Activity:
 
@@ -690,13 +692,13 @@ Explain that analysts should now investigate whether suspicious commands were ex
 
 Open: `Discover`
 
-Select data view: `workload-telemetry-*`
+Select data view: `workload-telemetry`
 
 Run the following query:
 
-  ```
+```
 process.name:("curl" OR "wget" OR "python" OR "tar" OR "zip")
-  ```
+```
 
 Review the returned process activity.
 
@@ -845,13 +847,13 @@ Emphasize that analysts should now investigate whether the compromised workstati
 
 Open: `Discover`
 
-Select data view: `dns-logs-*`
+Select data view: `dns-logs`
 
 Run the following query:
 
-  ```
-dns.question.name: "*c2-example.com"
-  ```
+```
+dns.question.name.keyword:*.c2-example.com
+```
 
 Review the returned DNS activity.
 
@@ -910,13 +912,13 @@ Explain that randomized subdomains are commonly associated with command-and-cont
 
 ## Investigate Network Beaconing Activity
 
-Switch data view: `network-flow-*`
+Switch data view: `network-flow`
 
 Run the following query:
 
-  ```
+```
 destination.domain:"c2-example.com"
-  ```
+```
 
 Review the returned outbound network activity.
 
@@ -1040,15 +1042,15 @@ Explain that analysts should now investigate whether the attacker attempted to m
 
 ## Investigation Actions
 
-Open: `Discover*`
+Open: `Discover`
 
-Select data view: `network-flow-*`
+Select data view: `network-flow`
 
 Run the following query:
 
-  ```
+```
 bytes_out > 5000000
-  ```
+```
 
 Review the returned outbound network activity.
 
@@ -1077,7 +1079,7 @@ Example:
 * click on the `source.host.name` field in the Available fields panel
 * review the Top values shown by Elastic
 * locate `WKSTN-044`
-* click the `+` icon beside the domain to add a filter
+* click the `+` icon beside the hostname to add a filter
 
 ## Identify Suspicious Outbound Transfers:
 
@@ -1108,13 +1110,13 @@ Explain that unusually large outbound transfers may indicate data exfiltration.
 
 ## Investigate External Sharing Activity
 
-Switch data view: `drive-activity-*`
+Switch data view: `drive-activity`
 
 Run the following query:
 
-  ```
+```
 event.action:"drive.share"
-  ```
+```
 
 Review the returned cloud sharing activity.
 
@@ -1141,7 +1143,7 @@ Example:
 * click on the `target.email` field in the Available fields panel
 * review the Top values shown by Elastic
 * locate suspicious external recipients
-* click the `+` icon beside the domain to add a filter
+* click the `+` icon beside the email address to add a filter
 
 ## Identify Suspicious File Sharing Activity:
 
@@ -1170,17 +1172,17 @@ The instructor should observe:
 
 ## Investigate Cloud Storage Upload Activity:
 
-Switch data view: `cloud-storage-*`
+Switch data view: `cloud-storage`
 
 Run the following query:
 
-  ```
+```
 event.action:"storage.objects.insert"
-  ```
+```
 
 Review the returned cloud storage activity.
 
-## Using Available Fields for Drive Investigation
+## Using Available Fields for Cloud Storage Investigation
 
 Useful fields for this stage include:
 
@@ -1195,7 +1197,7 @@ Example:
 * click on the `object.name` field in the Available fields panel
 * review the Top values shown by Elastic
 * locate suspicious archive uploads
-* click the `+` icon beside the domain to add a filter
+* click the `+` icon beside the object name to add a filter
 
 ## Identify Suspicious Cloud Upload Activity:
 
@@ -1297,10 +1299,10 @@ Open: `Discover`
 
 Review the following data views during the investigation:
 
-* `dns-logs-*`
-* `network-flow-*`
-* `oauth-events-*`
-* `workload-telemetry-*`
+* `dns-logs`
+* `network-flow`
+* `oauth-events`
+* `workload-telemetry`
 
 Use the provided threat intelligence indicators to validate previously observed activity.
 
@@ -1317,13 +1319,13 @@ The threat intelligence team shared the following indicators for enrichment and 
 
 ## Investigate Malicious Domain Activity
 
-Select data view: `dns-logs-*`
+Select data view: `dns-logs`
 
 Run the following query:
 
-  ```
-dns.question.name:"*c2-example.com"
-  ```
+```
+dns.question.name.keyword:*.c2-example.com
+```
 
 Review the returned DNS activity.
 
@@ -1334,7 +1336,7 @@ Useful fields for this stage include:
 * dns.question.name
 * source.host.name
 * source.ip
-* user.emai
+* user.email
 
 Example:
 
@@ -1347,17 +1349,17 @@ Explain that DNS telemetry is commonly enriched using known malicious domain ind
 
 ## Investigate Suspicious IP Activity
 
-Switch data view: `network-flow-*`
+Switch data view: `network-flow`
 
 Run the following query:
 
-  ```
+```
 destination.ip:"203.0.113.10"
-  ```
+```
 
 Review the returned outbound network activity.
 
-## Using Available Fields for DNS Enrichment
+## Using Available Fields for Network Enrichment
 
 Useful fields for this stage include:
 
@@ -1372,17 +1374,17 @@ Example:
 * click on the `destination.ip` field in the Available fields panel
 * review the Top values shown by Elastic
 * locate `203.0.113.10`
-* click the `+` icon beside the domain to add a filter
+* click the `+` icon beside the IP address to add a filter
 
 ## Investigate Suspicious OAuth Activity
 
-Switch data view: `oauth-events-*`
+Switch data view: `oauth-events`
 
 Run the following query:
 
-  ```
+```
 oauth.client_id:"oauth-client-9f3c2a1b"
-  ```
+```
 
 Review the returned OAuth activity.
 
@@ -1394,13 +1396,13 @@ The instructor should observe:
 
 ## Investigate Malicious File Hash Activity
 
-Switch data view: `workload-telemetry-*`
+Switch data view: `workload-telemetry`
 
 Run the following query:
 
-  ```
+```
 process.hash.sha256:"7b2c9a1f4d9e8c0a3d2f1e0b9a8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c"
-  ```
+```
 
 Review the returned workload activity.
 
@@ -1501,16 +1503,16 @@ Open: `Discover`
 
 Review the following data views during timeline reconstruction:
 
-* `email-logs-*`
-* `auth-logs-*`
-* `oauth-events-*`
-* `mailbox-rules-*`
-* `audit-logs-*`
-* `workload-telemetry-*`
-* `dns-logs-*`
-* `network-flow-*`
-* `drive-activity-*`
-* `cloud-storage-*`
+* `email-logs`
+* `auth-logs`
+* `oauth-events`
+* `mailbox-rules`
+* `audit-logs`
+* `workload-telemetry`
+* `dns-logs`
+* `network-flow`
+* `drive-activity`
+* `cloud-storage`
 
 Sort events chronologically using the `@timestamp` field.
 
@@ -1553,7 +1555,7 @@ Guide participants through correlating the following investigation findings in c
 
 ## Step 1 — Phishing Delivery
 
-Review: `email-logs-*`
+Review: `email-logs`
 
 Identify:
 
@@ -1567,7 +1569,7 @@ Expected activity:
 
 ## Step 2 — Account Compromise
 
-Review: `auth-logs-*`
+Review: `auth-logs`
 
 Identify:
 
@@ -1581,7 +1583,7 @@ Expected activity:
 
 ## Step 3 — OAuth Persistence
 
-Review: `oauth-events-*`
+Review: `oauth-events`
 
 Identify:
 
@@ -1595,7 +1597,7 @@ Expected activity:
 
 ## Step 4 — Mailbox Persistence
 
-Review: `mailbox-rules-*`
+Review: `mailbox-rules`
 
 Identify:
 
@@ -1607,23 +1609,26 @@ Expected activity:
 
 * mailbox forwarding rule creation
 
-## Step 5 — Privilege Escalation
+## Step 5 — Command-and-Control Activity
 
-Review: `audit-logs-*`
+Review:
+
+* `dns-logs`
+* `network-flow`
 
 Identify:
 
-* suspicious IAM changes,
-* elevated permissions,
-* and abnormal administrative behavior.
+* recurring DNS queries,
+* beaconing behavior,
+* and outbound communication to attacker-controlled infrastructure.
 
 Expected activity:
 
-* addition of `roles/owner` permissions
+* repeated communication with `c2-example.com`
 
 ## Step 6 — Workload Execution
 
-Review: `workload-telemetry-*`
+Review: `workload-telemetry`
 
 Identify:
 
@@ -1637,29 +1642,26 @@ Expected activity:
 * python execution,
 * and zip archive creation
 
-## Step 7 — Command-and-Control Activity
+## Step 7 — Privilege Escalation
 
-Review:
-
-* `dns-logs-*`
-* `network-flow-*`
+Review: `audit-logs`
 
 Identify:
 
-* recurring DNS queries,
-* beaconing behavior,
-* and outbound communication to attacker-controlled infrastructure.
+* suspicious IAM changes,
+* elevated permissions,
+* and abnormal administrative behavior.
 
 Expected activity:
 
-* repeated communication with `c2-example.com`
+* addition of `roles/owner` permissions
 
 ## Step 8 — Data Exfiltration
 
 Review:
 
-* `drive-activity-*`
-* `cloud-storage-*`
+* `drive-activity`
+* `cloud-storage`
 
 Identify:
 
@@ -1672,6 +1674,10 @@ Expected activity:
 * sensitive file access,
 * archive upload activity,
 * and potential data exfiltration
+
+<div><ql-infobox>
+<strong>Note:</strong> Sensitive file access and external sharing begin before the privilege escalation. The large outbound transfer and the cloud storage upload follow it.
+</ql-infobox></div>
 
 ## Investigate
 
@@ -1806,11 +1812,13 @@ Recommended timeline events include:
 * successful foreign login,
 * OAuth consent grant,
 * mailbox forwarding rule creation,
-* IAM privilege escalation,
-* suspicious command execution,
 * DNS beaconing activity,
 * outbound command-and-control traffic,
+* suspicious command execution,
 * archive creation,
+* external file sharing,
+* IAM privilege escalation,
+* large outbound transfer,
 * and cloud storage upload activity.
 
 ## Building the Technical Findings Section
@@ -1838,10 +1846,10 @@ Document the following ATT&CK mappings:
 
 * T1566 — Phishing
 * T1078 — Valid Accounts
-* T1550 — Token Abuse
-* T1059 — Command Execution
-* T1071 — Command and Control
-* T1567 — Exfiltration
+* T1550 — Use Alternate Authentication Material
+* T1059 — Command and Scripting Interpreter
+* T1071 — Application Layer Protocol
+* T1567 — Exfiltration Over Web Service
 
 ## Building Containment Recommendations
 
@@ -1925,7 +1933,35 @@ Highlight that modern SOC investigations rely heavily on:
 * and structured investigative workflows.
 
 
+## Troubleshooting
+
+Use this section only if Kibana is still not accessible **25 minutes** after you clicked **Start Lab**.
+
+1. In the **Lab details** pane, click **Console** and sign in with the **Username** and **Password** shown in the pane. The Google Cloud console opens in your lab project.
+2. In the console, click the navigation menu (☰), then select **Compute Engine** > **VM instances**.
+3. In the row for the **thl-beacon-lab** instance, click **SSH**. A terminal window opens.
+4. Paste the following command into the terminal, and then press **Enter**:
+
+```bash
+echo "== STARTUP LOG =="; sudo tail -n 30 /var/log/startup-script.log
+echo "== CONTAINERS =="; sudo docker ps -a
+echo "== KIBANA =="; KID=$(sudo docker ps -q -f name=kibana)
+if [ -n "$KID" ]; then sudo docker exec "$KID" curl -s localhost:5601/api/status | grep -o '"overall":{"level":"[a-z]*"'; else echo "kibana container not running"; fi
+echo "== DATE (UTC) =="; date -u
+```
+
+Copy the complete output and send it to the lab team, together with the time you clicked **Start Lab**.
+
+
 ## End Your Lab
 
+Congratulations! You've completed **Module 7 — Full-Scope Adversary Hunt**.
 
-1. Click **End Lab**
+Now that you're finished:
+
+1. Click the **End Lab** button.
+2. Click **Submit** to close your session.
+
+Ending the lab removes access to the investigation environment and associated resources.
+
+**Manual Last Updated:** December 2026

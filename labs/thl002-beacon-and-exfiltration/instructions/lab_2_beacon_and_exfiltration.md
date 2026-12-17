@@ -55,7 +55,7 @@ To complete this lab, you need:
 
 <div><ql-infobox>
 
-<strong>Note:</strong> After clicking <strong>Start Lab</strong>, please allow <strong>5 minutes</strong> for the environment to fully initialize. During this time, the virtual machine, Elasticsearch, and Kibana services are starting and data is being ingested. If Kibana does not load immediately, wait a few minutes and refresh the page. The lab timer continues to run during initialization.
+<strong>Note:</strong> After clicking <strong>Start Lab</strong>, please allow <strong>about 15 minutes</strong> for the environment to fully initialize. During this time, the virtual machine, Elasticsearch, and Kibana services are starting and data is being ingested. If Kibana does not load, or if <strong>Check my progress</strong> returns "Kibana is not ready yet", wait a few minutes and try again. The lab timer continues to run during initialization. If the problem persists after 25 minutes, follow the steps in the <strong>Troubleshooting</strong> section at the end of this lab.
 </ql-infobox></div>
 
 **How to start your lab and access Kibana**
@@ -66,16 +66,16 @@ To complete this lab, you need:
 
 On the left is the **Lab details** pane which is populated with the temporary credentials needed for this lab.
 
-![IAM Attack Diagram](https://raw.githubusercontent.com/baba219/threat-hunting-labs/baba-structure-gps-thr/labs/thl002-beacon-and-exfiltration/instructions/img/Screenshot%202026-03-03%20072948.png)
+![Lab details pane](https://raw.githubusercontent.com/baba219/threat-hunting-labs/baba-structure-gps-thr/labs/thl002-beacon-and-exfiltration/instructions/img/Screenshot%202026-03-03%20072948.png)
 
 ### Step 2: Access Kibana
 
-1. Wait for the environment to initialize. Allow **5 minutes** for Kibana to become accessible.
+1. Wait for the environment to initialize. Allow **about 15 minutes** for Kibana to become accessible.
 2. In the left panel, copy the **Kibana URL** provided.
 3. Paste the URL into your browser and press **Enter**.
 4. If you see a message saying **"This site doesn't support a secure connection"**, click **Continue to site** to proceed.
 5. In the left panel, copy the **Kibana Username** and **Kibana Password**.
-6. Paste the credentials into the login page and click **Log in**.
+6. When your browser prompts you to sign in, paste the credentials and click **Sign in**.
 7. Dismiss initial warnings inside Kibana.
 
 <div><ql-infobox>
@@ -101,8 +101,7 @@ You successfully access Kibana and confirm that all required data views are avai
 
 ## Scenario
 
-A compromised VM or container inside the cloud environment is communicating with an external C2 domain.
-The attacker:
+A compromised VM or container inside the cloud environment is communicating with an external C2 domain. The attacker:
 
 - Beacons to an external domain at regular intervals
 - Downloads tools and prepares data for exfiltration
@@ -112,12 +111,11 @@ The attacker:
 
 Your goal is to detect the beaconing pattern, pivot into DNS and host telemetry, identify data staging activity, and confirm exfiltration.
 
-![IAM Attack Diagram](https://raw.githubusercontent.com/baba219/threat-hunting-labs/baba-structure-gps-thr/labs/thl002-beacon-and-exfiltration/instructions/img/Screenshot%202026-03-14%20160831.png)
+![Beacon and Exfiltration Attack Diagram](https://raw.githubusercontent.com/baba219/threat-hunting-labs/baba-structure-gps-thr/labs/thl002-beacon-and-exfiltration/instructions/img/Screenshot%202026-03-14%20160831.png)
 
 ## Task 1. Identify suspicious outbound network behavior
 
-In this task, you begin investigating network telemetry to identify potential Command-and-Control (C2) beaconing activity.
-Attackers often maintain persistence by establishing low-volume outbound connections from compromised systems to an external command server. These connections typically appear as small, repeated network flows over time.
+In this task, you begin investigating network telemetry to identify potential Command-and-Control (C2) beaconing activity. Attackers often maintain persistence by establishing low-volume outbound connections from compromised systems to an external command server. These connections typically appear as small, repeated network flows over time.
 
 Your goal is to identify external hosts that receive repeated low-volume outbound traffic.
 
@@ -127,9 +125,9 @@ Your goal is to identify external hosts that receive repeated low-volume outboun
 2. Set the time range to **Last 7 days**.
 3. In the query bar, paste the following query, and then press **Enter**.
 
-   ```
-   network.direction:"outbound" and bytes_out < 5000
-   ```
+```
+network.direction:"outbound" and bytes_out < 5000
+```
 
 This query filters for small outbound data transfers, which can sometimes represent beaconing activity from compromised systems communicating with a command server.
 
@@ -169,8 +167,8 @@ You identify one or more external hosts receiving repeated low-volume outbound t
 
 Click **Check my progress** to verify the objective.
 
-<ql-activity-tracking Step=1>
-    Validate Suspicious Beacon Detection
+<ql-activity-tracking step=1>
+  Validate Suspicious Beacon Detection
 </ql-activity-tracking>
 
 ## Task 2. Validate periodic beaconing behavior
@@ -241,7 +239,7 @@ Beaconing malware often performs **repeated DNS lookups** to locate its command-
 2. In the query bar, paste the following query, and then press **Enter**.
 
 ```
-dns.question.name:"*.c2-example.com"
+dns.question.name.keyword:*c2-example.com
 ```
 
 This query searches for DNS requests related to the suspicious C2 domain.
@@ -283,8 +281,8 @@ DNS logs confirm repeated resolution of a suspicious C2 domain.
 
 Click **Check my progress** to verify the objective.
 
-<ql-activity-tracking Step=2>
- Validate DNS Correlation
+<ql-activity-tracking step=2>
+  Validate DNS Correlation
 </ql-activity-tracking>
 
 ## Task 4. Investigate workload telemetry and data staging
@@ -349,8 +347,8 @@ You identify archive creation and staging activity on the compromised workload.
 
 Click **Check my progress** to verify the objective.
 
-<ql-activity-tracking Step=3>
- Validate Data Staging Detection
+<ql-activity-tracking step=3>
+  Validate Data Staging Detection
 </ql-activity-tracking>
 
 ## Task 5. Detect large outbound transfers
@@ -407,8 +405,8 @@ You identify a large outbound transfer consistent with data exfiltration.
 
 Click **Check my progress** to verify the objective.
 
-<ql-activity-tracking Step=4>
- Validate Large Outbound Transfer Detection
+<ql-activity-tracking step=4>
+  Validate Large Outbound Transfer Detection
 </ql-activity-tracking>
 
 ## Task 6. Confirm exfiltration via cloud storage audit logs
@@ -465,8 +463,8 @@ You confirm data exfiltration through cloud storage upload.
 
 Click **Check my progress** to verify the objective.
 
-<ql-activity-tracking Step=5>
- Validate Cloud Storage Exfiltration
+<ql-activity-tracking step=5>
+  Validate Cloud Storage Exfiltration
 </ql-activity-tracking>
 
 ## Task 7. Reconstruct the attack timeline
@@ -522,6 +520,7 @@ You produce a **structured, chronological reconstruction of the attack**, demons
 ## Congratulations
 
 You investigated covert beaconing and data exfiltration using Kibana and Elasticsearch. You correlated network, DNS, workload, and audit telemetry to reconstruct a complete attack path.
+
 These skills are critical for detecting stealthy cloud-native threats where attackers avoid malware and use legitimate protocols for persistence and exfiltration.
 
 ## Continue Your Learning Journey
@@ -577,6 +576,26 @@ To expand your knowledge beyond this lab:
 
 Continuous practice in structured hunting improves investigative confidence and reduces false positives in production environments.
 
+## Troubleshooting
+
+Use this section only if Kibana is still not accessible, or if **Check my progress** still returns "Kibana is not ready yet", **25 minutes** after you clicked **Start Lab**.
+
+1. In the **Lab details** pane, click **Console URL**. The Google Cloud console opens in your lab project.
+2. In the console, click the navigation menu (☰), then select **Compute Engine** > **VM instances**.
+3. In the row for the **thl-beacon-lab** instance, click **SSH**. A terminal window opens.
+4. Paste the following command into the terminal, and then press **Enter**:
+
+```bash
+echo "== STARTUP LOG =="; sudo tail -n 30 /var/log/startup-script.log
+echo "== CONTAINERS =="; sudo docker ps -a
+echo "== KIBANA =="; KID=$(sudo docker ps -q -f name=kibana)
+if [ -n "$KID" ]; then sudo docker exec "$KID" curl -s localhost:5601/api/status | grep -o '"overall":{"level":"[a-z]*"'; else echo "kibana container not running"; fi
+echo "== DATE (UTC) =="; date -u
+```
+
+Copy the complete output and send it to your instructor, together with the time you clicked **Start Lab**.
+
+
 ## End Your Lab
 
 Congratulations! You’ve completed **Beacon and Exfiltration Hunt**.
@@ -600,5 +619,5 @@ Ending the lab removes access to the investigation environment and associated re
 
 If you return to the environment after ending the lab, you will be automatically signed out.
 
-**Manual Last Updated:** August 2026
-**Lab Last Tested:** March 2026
+**Manual Last Updated:** December 2026
+**Lab Last Tested:** December 2026

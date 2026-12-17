@@ -513,11 +513,8 @@ if [ -n "$KID" ]; then sudo docker exec "$KID" curl -s localhost:5601/api/status
 echo "== DATE (UTC) =="; date -u
 ```
 
-5. Copy the complete output and send it to your instructor, together with the time you clicked **Start Lab**.
+Copy the complete output and send it to your instructor, together with the time you clicked **Start Lab**.
 
-<div><ql-infobox>
-<strong>Note:</strong> This command only reads the lab status. It does not change your lab environment. If SSH is not available, open the <strong>thl-iam-lab</strong> instance details page, click <strong>Logs</strong> > <strong>Serial port 1 (console)</strong>, and copy the last lines of the startup output instead.
-</ql-infobox></div>
 
 ## End Your Lab
 

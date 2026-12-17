@@ -57,7 +57,7 @@ To complete this lab, you need:
 
 <div><ql-infobox>
 
-<strong>Note:</strong> After clicking <strong>Start Lab</strong>, please allow <strong>5 minutes</strong> for the environment to fully initialize. During this time, Elasticsearch, Kibana, and the simulated Workspace telemetry are starting and data is being ingested. If Kibana does not load immediately, wait a few minutes and refresh the page. The lab timer continues to run during initialization.
+<strong>Note:</strong> After clicking <strong>Start Lab</strong>, please allow <strong>about 15 minutes</strong> for the environment to fully initialize. During this time, Elasticsearch, Kibana, and the simulated Workspace telemetry are starting and data is being ingested. If Kibana does not load, or if <strong>Check my progress</strong> returns "Kibana is not ready yet", wait a few minutes and try again. The lab timer continues to run during initialization. If the problem persists after 25 minutes, follow the steps in the <strong>Troubleshooting</strong> section at the end of this lab.
 </ql-infobox></div>
 
 **How to start your lab and access Kibana**
@@ -68,16 +68,16 @@ To complete this lab, you need:
 
 On the left is the **Lab details** pane which is populated with the temporary credentials needed for this lab.
 
-![Workspace Attack Diagram](https://raw.githubusercontent.com/baba219/threat-hunting-labs/baba-structure-gps-thr/labs/thl003-workspace-exfiltration/instructions/img/Screenshot%202026-03-03%20072948.png)
+![Lab details pane](https://raw.githubusercontent.com/baba219/threat-hunting-labs/baba-structure-gps-thr/labs/thl003-workspace-exfiltration/instructions/img/Screenshot%202026-03-03%20072948.png)
 
 ### Step 2: Access Kibana
 
-1. Wait for the environment to initialize. Allow **5 minutes** for Kibana to become accessible.
+1. Wait for the environment to initialize. Allow **about 15 minutes** for Kibana to become accessible.
 2. In the left panel, copy the **Kibana URL** provided.
 3. Paste the URL into your browser and press **Enter**.
 4. If you see a message saying **"This site doesn't support a secure connection"**, click **Continue to site** to proceed.
 5. In the left panel, copy the **Kibana Username** and **Kibana Password**.
-6. Paste the credentials into the login page and click **Log in**.
+6. When your browser prompts you to sign in, paste the credentials and click **Sign in**.
 7. Dismiss initial warnings inside Kibana.
 
 <div><ql-infobox>
@@ -104,8 +104,7 @@ You successfully access Kibana and confirm that all required data views are avai
 
 ## Scenario
 
-A user in a cloud productivity environment receives a phishing email containing a malicious link.
-The attacker:
+A user in a cloud productivity environment receives a phishing email containing a malicious link. The attacker:
 
 - Delivers a phishing email to the victim mailbox
 - Gains access through credentials or OAuth consent
@@ -120,8 +119,7 @@ Your goal is to detect the phishing activity, pivot into identity and mailbox te
 
 ## Task 1. Identify suspicious email activity
 
-In this task, you begin investigating email telemetry to identify potential phishing delivery.
-Attackers often initiate SaaS compromises by sending emails that appear legitimate but contain malicious links, fake login pages, or consent prompts.
+In this task, you begin investigating email telemetry to identify potential phishing delivery. Attackers often initiate SaaS compromises by sending emails that appear legitimate but contain malicious links, fake login pages, or consent prompts.
 
 Your goal is to identify suspicious emails delivered to internal users.
 
@@ -131,9 +129,9 @@ Your goal is to identify suspicious emails delivered to internal users.
 2. Set the time range to **Last 7 days**.
 3. In the query bar, paste the following query, and then press **Enter**.
 
-   ```
-   event.type:"email_delivery" and message.subject:*invoice*
-   ```
+```
+event.type:"email_delivery" and message.subject:*invoice*
+```
 
 This query filters for email deliveries containing invoice-related subjects, a common phishing lure used to trigger urgency and user interaction.
 
@@ -174,8 +172,8 @@ You identify a suspicious phishing email delivered to the victim user.
 
 Click **Check my progress** to verify the objective.
 
-<ql-activity-tracking Step=1>
-    Validate Suspicious Email Detection
+<ql-activity-tracking step=1>
+  Validate Suspicious Email Detection
 </ql-activity-tracking>
 
 ## Task 2. Confirm suspicious user interaction
@@ -191,9 +189,9 @@ You will investigate suspicious sign-in and OAuth consent activity across two te
 1. In **Discover**, open the **Data view** drop-down and select **admin-audit**.
 2. In the query bar, paste the following query, and then press **Enter**.
 
-   ```
-   event.action:"signin"
-   ```
+```
+event.action:"signin"
+```
 
 This query searches for sign-in activity that may indicate account compromise.
 
@@ -214,11 +212,11 @@ Evaluate the following:
 ### Step 2: Investigate OAuth Grant Activity
 
 1. Change the Data view to **oauth-events**.
-2. In the query bar, paste the following query, and then press **ENTER**.
+2. In the query bar, paste the following query, and then press **Enter**.
 
-   ```
-   event.action:"oauth_grant"
-   ```
+```
+event.action:"oauth_grant"
+```
 
 This query searches for OAuth consent activity that may indicate token abuse or delegated access granted to a malicious application.
 
@@ -257,8 +255,8 @@ You confirm suspicious sign-in and/or OAuth consent activity involving the victi
 
 Click **Check my progress** to verify the objective.
 
-<ql-activity-tracking Step=2>
-    Validate Suspicious User Interaction
+<ql-activity-tracking step=2>
+  Validate Suspicious User Interaction
 </ql-activity-tracking>
 
 ## Task 3. Detect mailbox rule persistence
@@ -274,9 +272,9 @@ Your goal is to identify mailbox changes that indicate persistence or silent ema
 1. In **Discover**, open the **Data view** drop-down and select **mailbox-rules**.
 2. In the query bar, paste the following query, and then press **Enter**.
 
-   ```
-   event.action:("createForwarding" or "addFilter" or "insertSetting")
-   ```
+```
+event.action:("createForwarding" or "addFilter" or "insertSetting")
+```
 
 This query searches for mailbox configuration changes related to forwarding, filtering, or persistent email handling.
 
@@ -319,8 +317,8 @@ You identify a suspicious mailbox rule or forwarding setting created on the vict
 
 Click **Check my progress** to verify the objective.
 
-<ql-activity-tracking Step=3>
-    Validate Mailbox Rule Detection
+<ql-activity-tracking step=3>
+  Validate Mailbox Rule Detection
 </ql-activity-tracking>
 
 ## Task 4. Investigate cloud storage activity and data access
@@ -336,9 +334,9 @@ Your goal is to identify suspicious access, download, or sharing behavior associ
 1. In **Discover**, open the **Data view** drop-down and select **drive-activity**.
 2. In the query bar, paste the following query, and then press **Enter**.
 
-   ```
-   event.type:("drive.file_view" or "drive.download" or "drive.share") and user.email:"emily.carter@workspace-lab.com"
-   ```
+```
+event.type:("drive.file_view" or "drive.download" or "drive.share") and user.email:"emily.carter@workspace-lab.com"
+```
 
 This query helps identify file access, downloads, and sharing activity associated with the compromised user account.
 
@@ -387,8 +385,8 @@ You identify suspicious file access and sharing activity associated with the com
 
 Click **Check my progress** to verify the objective.
 
-<ql-activity-tracking Step=4>
-    Validate Cloud Storage Access Detection
+<ql-activity-tracking step=4>
+  Validate Cloud Storage Access Detection
 </ql-activity-tracking>
 
 ## Task 5. Detect data exfiltration to an external account
@@ -404,9 +402,9 @@ Your goal is to identify file-sharing or transfer behavior consistent with exter
 1. In **Discover**, open the **Data view** drop-down and select **drive-activity**.
 2. In the query bar, paste the following query, and then press **Enter**.
 
-   ```
-   event.type:"drive.share" and target.email:"alex.morgan@external-mail.net"
-   ```
+```
+event.type:"drive.share" and target.email:"alex.morgan@external-mail.net"
+```
 
 This query filters for file sharing events involving the external attacker-controlled account, which may represent exfiltration through legitimate collaboration features.
 
@@ -448,8 +446,8 @@ You identify file sharing behavior consistent with data exfiltration to an exter
 
 Click **Check my progress** to verify the objective.
 
-<ql-activity-tracking Step=5>
-    Validate External Sharing Detection
+<ql-activity-tracking step=5>
+  Validate External Sharing Detection
 </ql-activity-tracking>
 
 ## Task 6. Confirm exfiltration via admin and audit telemetry
@@ -465,9 +463,9 @@ Your goal is to confirm that the suspicious file activity resulted in successful
 1. In **Discover**, open the **Data view** drop-down and select **admin-audit**.
 2. In the query bar, paste the following query, and then press **Enter**.
 
-   ```
-   event.action:("permission_change" or "file_export" or "external_share")
-   ```
+```
+event.action:("permission_change" or "file_export" or "external_share")
+```
 
 This query searches for audit events related to file export, permission changes, and external sharing actions.
 
@@ -552,6 +550,7 @@ You produce a **structured, chronological reconstruction of the attack**, demons
 ## Congratulations
 
 You investigated a SaaS-based phishing, account compromise, and data exfiltration scenario using Kibana and Elasticsearch. You correlated email, identity, mailbox, file activity, and audit telemetry to reconstruct a complete attack path.
+
 These skills are critical for detecting modern cloud productivity threats where attackers abuse legitimate services, tokens, and collaboration features for persistence and exfiltration.
 
 ## Continue Your Learning Journey
@@ -618,6 +617,26 @@ To expand your knowledge beyond this lab:
 
 Continuous practice in structured hunting improves investigative confidence and reduces false positives in production environments.
 
+## Troubleshooting
+
+Use this section only if Kibana is still not accessible, or if **Check my progress** still returns "Kibana is not ready yet", **25 minutes** after you clicked **Start Lab**.
+
+1. In the **Lab details** pane, click **Console URL**. The Google Cloud console opens in your lab project.
+2. In the console, click the navigation menu (☰), then select **Compute Engine** > **VM instances**.
+3. In the row for the **thl-workspace-lab** instance, click **SSH**. A terminal window opens.
+4. Paste the following command into the terminal, and then press **Enter**:
+
+```bash
+echo "== STARTUP LOG =="; sudo tail -n 30 /var/log/startup-script.log
+echo "== CONTAINERS =="; sudo docker ps -a
+echo "== KIBANA =="; KID=$(sudo docker ps -q -f name=kibana)
+if [ -n "$KID" ]; then sudo docker exec "$KID" curl -s localhost:5601/api/status | grep -o '"overall":{"level":"[a-z]*"'; else echo "kibana container not running"; fi
+echo "== DATE (UTC) =="; date -u
+```
+
+Copy the complete output and send it to your instructor, together with the time you clicked **Start Lab**.
+
+
 ## End Your Lab
 
 Congratulations! You’ve completed **Workspace Exfiltration**.
@@ -641,5 +660,5 @@ Ending the lab removes access to the investigation environment and associated re
 
 If you return to the environment after ending the lab, you will be automatically signed out.
 
-**Manual Last Updated:** August 2026
-**Lab Last Tested:** March 2026
+**Manual Last Updated:** December 2026
+**Lab Last Tested:** December 2026
